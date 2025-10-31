@@ -1,0 +1,2028 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FarmTrust - Complete Supply Chain</title>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4efe9 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            transition: background 0.5s ease;
+        }
+
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .card {
+            background-color: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+            padding: 50px 40px;
+            text-align: center;
+            width: 100%;
+            max-width: 500px;
+            margin-bottom: 40px;
+            transition: all 0.5s ease;
+        }
+
+        .role-card, .auth-card, .dashboard-card, .add-product-card, .scanner-card, 
+        .journey-card, .product-list-card, .qr-generator-card, .retailer-card,
+        .distributor-card, .quality-check-card, .inventory-card, .shipment-card {
+            max-width: 500px;
+            display: none;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        .card.active {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .card.hidden {
+            display: none;
+            opacity: 0;
+        }
+
+        .logo {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #2d5016;
+            margin-bottom: 20px;
+            letter-spacing: 1px;
+        }
+
+        .icons {
+            font-size: 3rem;
+            margin-bottom: 25px;
+        }
+
+        .tagline {
+            font-size: 1.5rem;
+            color: #333;
+            line-height: 1.6;
+            margin-bottom: 30px;
+        }
+
+        .btn {
+            background-color: #4a7c1f;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(74, 124, 31, 0.3);
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            background-color: #3a6417;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(74, 124, 31, 0.4);
+        }
+
+        .btn-secondary {
+            background-color: #e8f4e3;
+            color: #2d5016;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-secondary:hover {
+            background-color: #d4e8cc;
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            color: #4a7c1f;
+            border: 2px solid #4a7c1f;
+            box-shadow: none;
+        }
+
+        .btn-outline:hover {
+            background-color: #f0f7eb;
+        }
+
+        .btn-warning {
+            background-color: #ff9800;
+            color: white;
+        }
+
+        .btn-warning:hover {
+            background-color: #f57c00;
+        }
+
+        .role-title, .auth-title, .dashboard-title, .add-product-title, .journey-title, 
+        .product-list-title, .retailer-title, .distributor-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #2d5016;
+            margin-bottom: 30px;
+        }
+
+        .role-option {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 25px;
+            padding: 15px;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .role-option:hover {
+            background-color: #f0f7eb;
+            transform: translateX(5px);
+        }
+
+        .role-icon {
+            font-size: 2rem;
+            margin-right: 15px;
+            min-width: 50px;
+        }
+
+        .role-details {
+            text-align: left;
+        }
+
+        .role-name {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #2d5016;
+            margin-bottom: 5px;
+        }
+
+        .role-features {
+            color: #666;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .back-btn {
+            background-color: transparent;
+            color: #4a7c1f;
+            border: 2px solid #4a7c1f;
+            padding: 10px 25px;
+            margin-top: 20px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: auto;
+        }
+
+        .back-btn:hover {
+            background-color: #f0f7eb;
+        }
+
+        .auth-tabs {
+            display: flex;
+            margin-bottom: 25px;
+            border-radius: 10px;
+            overflow: hidden;
+            background-color: #f5f7fa;
+        }
+
+        .auth-tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .auth-tab.active {
+            background-color: #4a7c1f;
+            color: white;
+        }
+
+        .auth-form {
+            display: none;
+        }
+
+        .auth-form.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            border-color: #4a7c1f;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(74, 124, 31, 0.2);
+        }
+
+        .role-header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 25px;
+        }
+
+        .role-header-icon {
+            font-size: 2.5rem;
+            margin-right: 15px;
+        }
+
+        .role-header-text {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #2d5016;
+        }
+
+        .forgot-password {
+            text-align: right;
+            margin-top: -10px;
+            margin-bottom: 20px;
+        }
+
+        .forgot-password a {
+            color: #4a7c1f;
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+
+        .forgot-password a:hover {
+            text-decoration: underline;
+        }
+
+        /* Dashboard Styles */
+        .dashboard-section {
+            margin-bottom: 25px;
+            text-align: left;
+        }
+
+        .section-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #2d5016;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+
+        .section-title-icon {
+            margin-right: 10px;
+            font-size: 1.5rem;
+        }
+
+        .stats-container {
+            display: flex;
+            justify-content: space-between;
+            background-color: #f8fbf6;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-item {
+            text-align: center;
+            flex: 1;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #2d5016;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .actions-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .product-item, .scan-item, .farm-item, .shipment-item, .inventory-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            background-color: #f8fbf6;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .product-item:hover, .scan-item:hover, .farm-item:hover, .shipment-item:hover, .inventory-item:hover {
+            background-color: #f0f7eb;
+            transform: translateX(5px);
+        }
+
+        .product-icon, .scan-icon, .shipment-icon {
+            font-size: 1.5rem;
+            margin-right: 10px;
+        }
+
+        .product-details, .scan-details, .farm-details, .shipment-details, .inventory-details {
+            flex: 1;
+            text-align: left;
+        }
+
+        .product-name, .scan-name, .farm-name, .shipment-name, .inventory-name {
+            font-weight: 600;
+            color: #2d5016;
+        }
+
+        .product-batch, .scan-time, .shipment-info, .inventory-info {
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 3px;
+        }
+
+        .status-badge {
+            padding: 3px 8px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .status-complete {
+            background-color: #e1f7e1;
+            color: #2e7d32;
+        }
+
+        .status-pending {
+            background-color: #fff4e5;
+            color: #f57c00;
+        }
+
+        .status-warning {
+            background-color: #ffebee;
+            color: #c62828;
+        }
+
+        .notification-item {
+            padding: 12px;
+            background-color: #fff8e1;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            color: #333;
+            border-left: 4px solid #ffc107;
+        }
+
+        .warning-item {
+            padding: 12px;
+            background-color: #ffebee;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            color: #c62828;
+            border-left: 4px solid #f44336;
+        }
+
+        /* Quality Check Styles */
+        .quality-rating {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .quality-star {
+            font-size: 2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .quality-star:hover {
+            transform: scale(1.2);
+        }
+
+        .quality-options {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .quality-options .btn {
+            flex: 1;
+        }
+
+        /* Temperature Monitoring */
+        .temp-display {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .temp-value {
+            font-size: 3rem;
+            font-weight: 700;
+            color: #2d5016;
+        }
+
+        .temp-label {
+            font-size: 1rem;
+            color: #666;
+        }
+
+        .temp-safe {
+            color: #2e7d32;
+        }
+
+        .temp-warning {
+            color: #f57c00;
+        }
+
+        .temp-danger {
+            color: #c62828;
+        }
+
+        /* Route Progress */
+        .route-progress {
+            margin: 20px 0;
+        }
+
+        .progress-bar {
+            height: 10px;
+            background-color: #e0e0e0;
+            border-radius: 5px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: #4a7c1f;
+            transition: width 0.5s ease;
+        }
+
+        .progress-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: #666;
+        }
+
+        /* Scanner Styles */
+        .scanner-container {
+            width: 100%;
+            height: 300px;
+            background-color: #f5f5f5;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .scanner-viewfinder {
+            width: 200px;
+            height: 200px;
+            border: 2px solid #4a7c1f;
+            border-radius: 15px;
+            position: relative;
+        }
+
+        .scanner-camera {
+            font-size: 4rem;
+            color: #4a7c1f;
+        }
+
+        .scanner-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .scanner-buttons .btn {
+            flex: 1;
+        }
+
+        .search-bar {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            margin-bottom: 20px;
+        }
+
+        /* Journey Timeline Styles */
+        .journey-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .journey-product {
+            display: flex;
+            align-items: center;
+        }
+
+        .journey-product-icon {
+            font-size: 2.5rem;
+            margin-right: 15px;
+        }
+
+        .journey-product-name {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #2d5016;
+        }
+
+        .journey-section {
+            margin-bottom: 25px;
+            text-align: left;
+        }
+
+        .journey-step {
+            display: flex;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .journey-step:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            left: 20px;
+            top: 45px;
+            bottom: -25px;
+            width: 2px;
+            background-color: #e0e0e0;
+        }
+
+        .step-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            z-index: 1;
+            flex-shrink: 0;
+        }
+
+        .step-complete {
+            background-color: #e1f7e1;
+            color: #2e7d32;
+        }
+
+        .step-current {
+            background-color: #fff4e5;
+            color: #f57c00;
+        }
+
+        .step-details {
+            flex: 1;
+        }
+
+        .step-title {
+            font-weight: 600;
+            color: #2d5016;
+            margin-bottom: 5px;
+        }
+
+        .step-info {
+            font-size: 0.95rem;
+            color: #666;
+            margin-bottom: 3px;
+        }
+
+        .step-date {
+            font-size: 0.85rem;
+            color: #999;
+        }
+
+        .journey-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .journey-actions .btn {
+            flex: 1;
+        }
+
+        /* Product List Styles */
+        .product-list {
+            max-height: 400px;
+            overflow-y: auto;
+            margin-bottom: 20px;
+        }
+
+        .product-list-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .product-list-item:hover {
+            background-color: #f8fbf6;
+        }
+
+        .product-list-icon {
+            font-size: 1.8rem;
+            margin-right: 15px;
+        }
+
+        .product-list-details {
+            flex: 1;
+            text-align: left;
+        }
+
+        .product-list-name {
+            font-weight: 600;
+            color: #2d5016;
+            margin-bottom: 5px;
+        }
+
+        .product-list-info {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        /* QR Code Styles */
+        .qr-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 20px 0;
+        }
+
+        .qr-code {
+            width: 200px;
+            height: 200px;
+            background-color: white;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .qr-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .qr-actions .btn {
+            flex: 1;
+        }
+
+        /* Video Scanner Styles */
+        #video-scanner {
+            width: 100%;
+            height: 300px;
+            border-radius: 15px;
+            object-fit: cover;
+        }
+
+        .scanner-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .scanner-frame {
+            width: 200px;
+            height: 200px;
+            border: 2px solid #4a7c1f;
+            border-radius: 15px;
+            position: relative;
+        }
+
+        @media (max-width: 768px) {
+            .card {
+                padding: 40px 30px;
+            }
+            
+            .logo {
+                font-size: 2rem;
+            }
+            
+            .tagline {
+                font-size: 1.3rem;
+            }
+            
+            .role-card, .auth-card, .dashboard-card, .add-product-card, .scanner-card, 
+            .journey-card, .product-list-card, .qr-generator-card, .retailer-card,
+            .distributor-card, .quality-check-card, .inventory-card, .shipment-card {
+                padding: 30px 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Landing Page Card -->
+        <div class="card landing-card active">
+            <div class="logo">FarmTrust</div>
+            <div class="icons">🚜 🌱</div>
+            <div class="tagline">From Farm to Table, Trusted</div>
+            <button class="btn" id="getStartedBtn">GET STARTED</button>
+        </div>
+        
+        <!-- Role Selection Card -->
+        <div class="card role-card" id="roleCard">
+            <div class="role-title">Choose Your Role</div>
+            
+            <div class="role-option" data-role="farmer">
+                <div class="role-icon">👨‍🌾</div>
+                <div class="role-details">
+                    <div class="role-name">FARMER</div>
+                    <div class="role-features">• Add products<br>• Generate QR codes</div>
+                </div>
+            </div>
+            
+            <div class="role-option" data-role="distributor">
+                <div class="role-icon">🚚</div>
+                <div class="role-details">
+                    <div class="role-name">DISTRIBUTOR</div>
+                    <div class="role-features">• Scan shipments<br>• Track routes</div>
+                </div>
+            </div>
+            
+            <div class="role-option" data-role="retailer">
+                <div class="role-icon">🏪</div>
+                <div class="role-details">
+                    <div class="role-name">RETAILER</div>
+                    <div class="role-features">• Receive goods<br>• Manage inventory</div>
+                </div>
+            </div>
+            
+            <div class="role-option" data-role="consumer">
+                <div class="role-icon">👤</div>
+                <div class="role-details">
+                    <div class="role-name">CONSUMER</div>
+                    <div class="role-features">• Scan products<br>• View journey</div>
+                </div>
+            </div>
+            
+            <button class="back-btn" id="backBtn">← Back</button>
+        </div>
+        
+        <!-- Authentication Card -->
+        <div class="card auth-card" id="authCard">
+            <div class="role-header">
+                <div class="role-header-icon" id="roleIcon">👨‍🌾</div>
+                <div class="role-header-text" id="roleName">FARMER</div>
+            </div>
+            
+            <div class="auth-tabs">
+                <div class="auth-tab active" data-tab="login">Login</div>
+                <div class="auth-tab" data-tab="signup">Sign Up</div>
+            </div>
+            
+            <!-- Login Form -->
+            <form class="auth-form active" id="loginForm">
+                <div class="form-group">
+                    <label for="loginEmail">Email Address</label>
+                    <input type="email" id="loginEmail" placeholder="Enter your email" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="loginPassword">Password</label>
+                    <input type="password" id="loginPassword" placeholder="Enter your password" required>
+                </div>
+                
+                <div class="forgot-password">
+                    <a href="#">Forgot Password?</a>
+                </div>
+                
+                <button type="submit" class="btn">Login</button>
+            </form>
+            
+            <!-- Sign Up Form -->
+            <form class="auth-form" id="signupForm">
+                <div class="form-group">
+                    <label for="signupName">Full Name</label>
+                    <input type="text" id="signupName" placeholder="Enter your full name" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="signupEmail">Email Address</label>
+                    <input type="email" id="signupEmail" placeholder="Enter your email" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="signupPassword">Password</label>
+                    <input type="password" id="signupPassword" placeholder="Create a password" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="signupConfirmPassword">Confirm Password</label>
+                    <input type="password" id="signupConfirmPassword" placeholder="Confirm your password" required>
+                </div>
+                
+                <button type="submit" class="btn">Create Account</button>
+            </form>
+            
+            <button class="back-btn" id="backToRolesBtn">← Back to Roles</button>
+        </div>
+        
+        <!-- Farmer Dashboard Card -->
+        <div class="card dashboard-card" id="farmerDashboardCard">
+            <div class="role-header">
+                <div class="role-header-icon">👨‍🌾</div>
+                <div class="role-header-text">Farmer Dashboard</div>
+            </div>
+            
+            <!-- Quick Stats Section -->
+            <div class="dashboard-section">
+                <div class="section-title">
+                    <span class="section-title-icon">📊</span>
+                    Quick Stats
+                </div>
+                <div class="stats-container">
+                    <div class="stat-item">
+                        <div class="stat-value" id="totalProducts">0</div>
+                        <div class="stat-label">Products</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="totalScans">0</div>
+                        <div class="stat-label">Total Scans</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Quick Actions Section -->
+            <div class="dashboard-section">
+                <div class="section-title">
+                    <span class="section-title-icon">🚀</span>
+                    Quick Actions
+                </div>
+                <div class="actions-container">
+                    <button class="btn" id="addProductBtn">➕ ADD PRODUCT</button>
+                    <button class="btn btn-secondary" id="viewProductsBtn">📦 VIEW PRODUCTS</button>
+                </div>
+            </div>
+            
+            <!-- Recent Products Section -->
+            <div class="dashboard-section">
+                <div class="section-title">
+                    <span class="section-title-icon">📦</span>
+                    Recent Products
+                </div>
+                <div id="recentProductsList">
+                    <!-- Products will be dynamically added here -->
+                </div>
+            </div>
+            
+            <button class="back-btn" id="farmerLogoutBtn">Logout</button>
+        </div>
+        
+        <!-- Retailer Dashboard Card -->
+        <div class="card retailer-card" id="retailerDashboardCard">
+            <div class="role-header">
+                <div class="role-header-icon">🏪</div>
+                <div class="role-header-text">Retailer Dashboard</div>
+            </div>
+            
+            <!-- Quick Stats Section -->
+            <div class="dashboard-section">
+                <div class="section-title">
+                    <span class="section-title-icon">📊</span>
+                    Quick Stats
+                </div>
+                <div class="stats-container">
+                    <div class="stat-item">
+                        <div class="stat-value" id="retailerInventory">0</div>
+                        <div class="stat-label">Inventory Items</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="retailerPending">0</div>
+                        <div class="stat-label">Pending Receivals</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Quick Actions Section -->
+            <div class="dashboard-section">
+                <div class="section-title">
+                    <span class="section-title-icon">🚀</span>
+                    Quick Actions
+                </div>
+                <div class="actions-container">
+                    <button class="btn" id="receiveGoodsBtn">📦 RECEIVE GOODS</button>
+                    <button class="btn btn-secondary" id="viewInventoryBtn">📋 VIEW INVENTORY</button>
+                    <button class="btn btn-secondary" id="qualityCheckBtn">⭐ QUALITY CHECK</button>
+                </div>
+            </div>
+            
+            <!-- Recent Shipments Section -->
+            <div class="dashboard-section">
+                <div class="section-title">
+                    <span class="section-title-icon">🚚</span>
+                    Recent Shipments
+                </div>
+                <div id="recentShipmentsList">
+                    <!-- Shipments will be dynamically added here -->
+                </div>
+            </div>
+            
+            <!-- Stock Alerts Section -->
+            <div class="dashboard-section">
+                <div class="section-title">
+                    <span class="section-title-icon">🔔</span>
+                    Stock Alerts
+                </div>
+                <div id="stockAlertsList">
+                    <!-- Alerts will be dynamically added here -->
+                </div>
+            </div>
+            
+            <button class="back-btn" id="retailerLogoutBtn">Logout</button>
+        </div>
+        
+        <!-- Distributor Dashboard Card -->
+        <div class="card distributor-card" id="distributorDashboardCard">
+            <div class="role-header">
+                <div class="role-header-icon">🚚</div>
+                <div class="role-header-text">Distributor Dashboard</div>
+            </div>
+            
+            <!-- Quick Stats Section -->
+            <div class="dashboard-section">
+                <div class="section-title">
+                    <span class="section-title-icon">📊</span>
+                    Quick Stats
+                </div>
+                <div class="stats-container">
+                    <div class="stat-item">
+                        <div class="stat-value" id="activeShipments">0</div>
+                        <div class="stat-label">Active Shipments</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="completedToday">0</div>
+                        <div class="stat-label">Completed Today</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Temperature Monitoring -->
+            <div class="dashboard-section">
+                <div class="section-title">
+                    <span class="section-title-icon">🌡️</span>
+                    Temperature Monitoring
+                </div>
+                <div class="temp-display">
+                    <div class="temp-value temp-safe" id="currentTemp">4°C</div>
+                    <div class="temp-label">Current Vehicle Temperature</div>
+                </div>
+            </div>
+            
+            <!-- Quick Actions Section -->
+            <div class="dashboard-section">
+                <div class="section-title">
+                    <span class="section-title-icon">🚀</span>
+                    Quick Actions
+                </div>
+                <div class="actions-container">
+                    <button class="btn" id="startRouteBtn">🗺️ START ROUTE</button>
+                    <button class="btn btn-secondary" id="viewShipmentsBtn">📋 ACTIVE SHIPMENTS</button>
+                    <button class="btn btn-secondary" id="scanPickupBtn">📷 SCAN PICKUP</button>
+                </div>
+            </div>
+            
+            <!-- Current Route Progress -->
+            <div class="dashboard-section">
+                <div class="section-title">
+                    <span class="section-title-icon">📍</span>
+                    Current Route Progress
+                </div>
+                <div class="route-progress">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="routeProgress" style="width: 0%"></div>
+                    </div>
+                    <div class="progress-labels">
+                        <span>Start</span>
+                        <span id="currentStop">Loading...</span>
+                        <span>Complete</span>
+                    </div>
+                </div>
+            </div>
+            
+            <button class="back-btn" id="distributorLogoutBtn">Logout</button>
+        </div>
+        
+        <!-- Consumer Dashboard Card -->
+        <div class="card dashboard-card" id="consumerDashboardCard">
+            <div class="role-header">
+                <div class="role-header-icon">👤</div>
+                <div class="role-header-text">FarmTrust</div>
+            </div>
+            
+            <!-- Scan Section -->
+            <div class="dashboard-section">
+                <button class="btn" id="scanBtn">SCAN</button>
+                <div class="icons" style="font-size: 2.5rem; margin: 15px 0;">🎥 📱</div>
+                <p style="color: #666; margin-bottom: 20px;">Scan any product</p>
+            </div>
+            
+            <!-- Search Section -->
+            <div class="dashboard-section">
+                <input type="text" class="search-bar" id="productSearch" placeholder="🔍 Search products">
+            </div>
+            
+            <!-- Recent Scans Section -->
+            <div class="dashboard-section">
+                <div class="section-title">
+                    <span class="section-title-icon">📋</span>
+                    Recent Scans
+                </div>
+                <div id="recentScansList">
+                    <!-- Recent scans will be dynamically added here -->
+                </div>
+            </div>
+            
+            <button class="back-btn" id="consumerLogoutBtn">Logout</button>
+        </div>
+        
+        <!-- Add Product Card -->
+        <div class="card add-product-card" id="addProductCard">
+            <div class="add-product-title">Add New Product</div>
+            
+            <form id="addProductForm">
+                <div class="form-group">
+                    <label for="productName">Product Name</label>
+                    <input type="text" id="productName" placeholder="Enter product name" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="productCategory">Category</label>
+                    <select id="productCategory" required>
+                        <option value="">Select a category</option>
+                        <option value="vegetables">Vegetables</option>
+                        <option value="fruits">Fruits</option>
+                        <option value="dairy">Dairy</option>
+                        <option value="grains">Grains</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="batchNumber">Batch Number</label>
+                    <input type="text" id="batchNumber" placeholder="Enter batch number" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="harvestDate">Harvest Date</label>
+                    <input type="date" id="harvestDate" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="qualityGrade">Quality Grade</label>
+                    <input type="text" id="qualityGrade" placeholder="e.g. Premium, Grade A" required>
+                </div>
+                
+                <button type="submit" class="btn">SAVE PRODUCT</button>
+            </form>
+            
+            <button class="back-btn" id="backToFarmerDashboardBtn">← Back to Dashboard</button>
+        </div>
+        
+        <!-- Receive Goods Card (Retailer) -->
+        <div class="card scanner-card" id="receiveGoodsCard">
+            <div class="scanner-container">
+                <video id="receive-scanner" autoplay playsinline></video>
+                <div class="scanner-overlay">
+                    <div class="scanner-frame"></div>
+                </div>
+            </div>
+            
+            <p style="color: #666; margin-bottom: 20px;">Scan shipment QR code to receive goods</p>
+            
+            <div class="scanner-buttons">
+                <button class="btn btn-outline" id="manualEntryBtn">📝 MANUAL ENTRY</button>
+                <button class="btn" id="confirmReceivalBtn">✅ CONFIRM RECEIVAL</button>
+            </div>
+            
+            <button class="back-btn" id="backToRetailerDashboardBtn">← Back to Dashboard</button>
+        </div>
+        
+        <!-- Quality Check Card (Retailer) -->
+        <div class="card quality-check-card" id="qualityCheckCard">
+            <div class="add-product-title">Quality Check</div>
+            
+            <div class="dashboard-section">
+                <div class="product-item">
+                    <div class="product-icon">🍅</div>
+                    <div class="product-details">
+                        <div class="product-name">Organic Tomatoes</div>
+                        <div class="product-batch">Batch #TOM-001 • From Green Valley Farms</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="quality-rating">
+                <div class="quality-star" data-rating="1">⭐</div>
+                <div class="quality-star" data-rating="2">⭐</div>
+                <div class="quality-star" data-rating="3">⭐</div>
+                <div class="quality-star" data-rating="4">⭐</div>
+                <div class="quality-star" data-rating="5">⭐</div>
+            </div>
+            
+            <div class="form-group">
+                <label for="qualityNotes">Quality Notes</label>
+                <textarea id="qualityNotes" placeholder="Add any quality observations..." rows="3"></textarea>
+            </div>
+            
+            <div class="quality-options">
+                <button class="btn" id="approveQualityBtn">✅ APPROVE</button>
+                <button class="btn btn-warning" id="flagQualityBtn">🚩 FLAG ISSUES</button>
+            </div>
+            
+            <button class="back-btn" id="backToRetailerFromQualityBtn">← Back</button>
+        </div>
+        
+        <!-- Inventory Card (Retailer) -->
+        <div class="card inventory-card" id="inventoryCard">
+            <div class="product-list-title">Inventory Management</div>
+            
+            <div class="dashboard-section">
+                <input type="text" class="search-bar" placeholder="🔍 Search inventory...">
+            </div>
+            
+            <div class="product-list" id="inventoryList">
+                <!-- Inventory items will be dynamically added here -->
+            </div>
+            
+            <button class="back-btn" id="backToRetailerFromInventoryBtn">← Back to Dashboard</button>
+        </div>
+        
+        <!-- Shipment Management Card (Distributor) -->
+        <div class="card shipment-card" id="shipmentCard">
+            <div class="product-list-title">Active Shipments</div>
+            
+            <div class="product-list" id="shipmentList">
+                <!-- Shipments will be dynamically added here -->
+            </div>
+            
+            <button class="back-btn" id="backToDistributorFromShipmentsBtn">← Back to Dashboard</button>
+        </div>
+        
+        <!-- Scanner Card -->
+        <div class="card scanner-card" id="scannerCard">
+            <div class="scanner-container">
+                <video id="video-scanner" autoplay playsinline></video>
+                <div class="scanner-overlay">
+                    <div class="scanner-frame"></div>
+                </div>
+            </div>
+            
+            <p style="color: #666; margin-bottom: 20px;">Point camera at FarmTrust QR code</p>
+            
+            <div class="scanner-buttons">
+                <button class="btn btn-outline" id="flashBtn">FLASH</button>
+                <button class="btn btn-outline" id="galleryBtn">GALLERY</button>
+            </div>
+            
+            <button class="back-btn" id="backToConsumerDashboardBtn">← Back</button>
+        </div>
+        
+        <!-- Product Journey Card -->
+        <div class="card journey-card" id="journeyCard">
+            <div class="journey-header">
+                <div class="journey-product">
+                    <div class="journey-product-icon" id="journeyProductIcon">🍅</div>
+                    <div class="journey-product-name" id="journeyProductName">Organic Tomatoes</div>
+                </div>
+            </div>
+            
+            <div class="journey-section">
+                <div class="section-title">
+                    <span class="section-title-icon">🎯</span>
+                    Product Journey
+                </div>
+                
+                <div id="journeyTimeline">
+                    <!-- Journey steps will be dynamically added here -->
+                </div>
+            </div>
+            
+            <button class="back-btn" id="backToConsumerDashboardFromJourneyBtn">← Back</button>
+        </div>
+    </div>
+
+    <script>
+        // Database simulation using localStorage
+        const Database = {
+            // Initialize with sample data
+            initialize: function() {
+                // Users
+                if (!localStorage.getItem('farmtrust_users')) {
+                    const users = [
+                        {
+                            id: 'farmer1',
+                            name: 'Green Valley Farms',
+                            email: 'farmer@greenvalley.com',
+                            password: 'password',
+                            role: 'farmer',
+                            createdAt: new Date().toISOString()
+                        },
+                        {
+                            id: 'distributor1',
+                            name: 'Fresh Logistics',
+                            email: 'dispatch@freshlogistics.com',
+                            password: 'password',
+                            role: 'distributor',
+                            createdAt: new Date().toISOString()
+                        },
+                        {
+                            id: 'retailer1',
+                            name: 'Local Market',
+                            email: 'manager@localmarket.com',
+                            password: 'password',
+                            role: 'retailer',
+                            createdAt: new Date().toISOString()
+                        },
+                        {
+                            id: 'consumer1',
+                            name: 'Sarah Johnson',
+                            email: 'sarah@email.com',
+                            password: 'password',
+                            role: 'consumer',
+                            createdAt: new Date().toISOString()
+                        }
+                    ];
+                    localStorage.setItem('farmtrust_users', JSON.stringify(users));
+                }
+
+                // Products
+                if (!localStorage.getItem('farmtrust_products')) {
+                    const products = [
+                        {
+                            id: '1',
+                            name: 'Organic Tomatoes',
+                            category: 'vegetables',
+                            batchNumber: 'TOM-001',
+                            harvestDate: '2024-10-15',
+                            qualityGrade: 'Premium',
+                            description: 'Fresh organic tomatoes from Green Valley Farms',
+                            farmerId: 'farmer1',
+                            qrCode: 'FT-TOMATO-001',
+                            createdAt: new Date().toISOString(),
+                            timeline: [
+                                {
+                                    step: 'Farm Origin',
+                                    location: 'Green Valley Farms',
+                                    date: '2024-10-15',
+                                    status: 'completed'
+                                },
+                                {
+                                    step: 'Quality Check',
+                                    location: 'Farm Quality Lab',
+                                    date: '2024-10-16',
+                                    status: 'completed',
+                                    details: 'Grade: Premium'
+                                },
+                                {
+                                    step: 'Transportation',
+                                    location: 'Fresh Logistics',
+                                    date: '2024-10-17',
+                                    status: 'completed'
+                                },
+                                {
+                                    step: 'Store Delivery',
+                                    location: 'Local Market',
+                                    date: '2024-10-18',
+                                    status: 'current'
+                                }
+                            ]
+                        }
+                    ];
+                    localStorage.setItem('farmtrust_products', JSON.stringify(products));
+                }
+
+                // Shipments
+                if (!localStorage.getItem('farmtrust_shipments')) {
+                    const shipments = [
+                        {
+                            id: '1',
+                            productId: '1',
+                            distributorId: 'distributor1',
+                            retailerId: 'retailer1',
+                            status: 'in_transit',
+                            pickupDate: '2024-10-17',
+                            estimatedDelivery: '2024-10-18',
+                            currentLocation: 'In Transit - 60% complete',
+                            temperature: '4°C',
+                            route: [
+                                { location: 'Green Valley Farms', status: 'completed' },
+                                { location: 'Distribution Center', status: 'completed' },
+                                { location: 'Local Market', status: 'current' }
+                            ]
+                        }
+                    ];
+                    localStorage.setItem('farmtrust_shipments', JSON.stringify(shipments));
+                }
+
+                // Inventory
+                if (!localStorage.getItem('farmtrust_inventory')) {
+                    const inventory = [
+                        {
+                            id: '1',
+                            retailerId: 'retailer1',
+                            productId: '1',
+                            productName: 'Organic Tomatoes',
+                            quantity: 50,
+                            lowStockAlert: 10,
+                            lastUpdated: new Date().toISOString()
+                        }
+                    ];
+                    localStorage.setItem('farmtrust_inventory', JSON.stringify(inventory));
+                }
+            },
+
+            // Generic getter and setter methods
+            get: function(key) {
+                return JSON.parse(localStorage.getItem(`farmtrust_${key}`)) || [];
+            },
+
+            set: function(key, data) {
+                localStorage.setItem(`farmtrust_${key}`, JSON.stringify(data));
+            },
+
+            // User methods
+            findUserByEmail: function(email) {
+                const users = this.get('users');
+                return users.find(user => user.email === email);
+            },
+
+            // Product methods
+            createProduct: function(productData) {
+                const products = this.get('products');
+                const product = {
+                    id: Date.now().toString(),
+                    ...productData,
+                    createdAt: new Date().toISOString(),
+                    qrCode: `FT-${Date.now()}`
+                };
+                products.push(product);
+                this.set('products', products);
+                return product;
+            },
+
+            getProductsByFarmer: function(farmerId) {
+                const products = this.get('products');
+                return products.filter(product => product.farmerId === farmerId);
+            },
+
+            // Shipment methods
+            getShipmentsByDistributor: function(distributorId) {
+                const shipments = this.get('shipments');
+                return shipments.filter(shipment => shipment.distributorId === distributorId);
+            },
+
+            getShipmentsByRetailer: function(retailerId) {
+                const shipments = this.get('shipments');
+                return shipments.filter(shipment => shipment.retailerId === retailerId);
+            },
+
+            // Inventory methods
+            getInventoryByRetailer: function(retailerId) {
+                const inventory = this.get('inventory');
+                return inventory.filter(item => item.retailerId === retailerId);
+            }
+        };
+
+        // Initialize database
+        Database.initialize();
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Get all buttons and cards
+            const getStartedBtn = document.getElementById('getStartedBtn');
+            const backBtn = document.getElementById('backBtn');
+            const backToRolesBtn = document.getElementById('backToRolesBtn');
+            
+            // Logout buttons
+            const farmerLogoutBtn = document.getElementById('farmerLogoutBtn');
+            const retailerLogoutBtn = document.getElementById('retailerLogoutBtn');
+            const distributorLogoutBtn = document.getElementById('distributorLogoutBtn');
+            const consumerLogoutBtn = document.getElementById('consumerLogoutBtn');
+            
+            // Farmer buttons
+            const addProductBtn = document.getElementById('addProductBtn');
+            const viewProductsBtn = document.getElementById('viewProductsBtn');
+            const backToFarmerDashboardBtn = document.getElementById('backToFarmerDashboardBtn');
+            
+            // Retailer buttons
+            const receiveGoodsBtn = document.getElementById('receiveGoodsBtn');
+            const viewInventoryBtn = document.getElementById('viewInventoryBtn');
+            const qualityCheckBtn = document.getElementById('qualityCheckBtn');
+            const backToRetailerDashboardBtn = document.getElementById('backToRetailerDashboardBtn');
+            const backToRetailerFromQualityBtn = document.getElementById('backToRetailerFromQualityBtn');
+            const backToRetailerFromInventoryBtn = document.getElementById('backToRetailerFromInventoryBtn');
+            const manualEntryBtn = document.getElementById('manualEntryBtn');
+            const confirmReceivalBtn = document.getElementById('confirmReceivalBtn');
+            const approveQualityBtn = document.getElementById('approveQualityBtn');
+            const flagQualityBtn = document.getElementById('flagQualityBtn');
+            
+            // Distributor buttons
+            const startRouteBtn = document.getElementById('startRouteBtn');
+            const viewShipmentsBtn = document.getElementById('viewShipmentsBtn');
+            const scanPickupBtn = document.getElementById('scanPickupBtn');
+            const backToDistributorFromShipmentsBtn = document.getElementById('backToDistributorFromShipmentsBtn');
+            
+            // Consumer buttons
+            const scanBtn = document.getElementById('scanBtn');
+            const backToConsumerDashboardBtn = document.getElementById('backToConsumerDashboardBtn');
+            const backToConsumerDashboardFromJourneyBtn = document.getElementById('backToConsumerDashboardFromJourneyBtn');
+            
+            // Cards
+            const landingCard = document.querySelector('.landing-card');
+            const roleCard = document.getElementById('roleCard');
+            const authCard = document.getElementById('authCard');
+            const farmerDashboardCard = document.getElementById('farmerDashboardCard');
+            const retailerDashboardCard = document.getElementById('retailerDashboardCard');
+            const distributorDashboardCard = document.getElementById('distributorDashboardCard');
+            const consumerDashboardCard = document.getElementById('consumerDashboardCard');
+            const addProductCard = document.getElementById('addProductCard');
+            const receiveGoodsCard = document.getElementById('receiveGoodsCard');
+            const qualityCheckCard = document.getElementById('qualityCheckCard');
+            const inventoryCard = document.getElementById('inventoryCard');
+            const shipmentCard = document.getElementById('shipmentCard');
+            const scannerCard = document.getElementById('scannerCard');
+            const journeyCard = document.getElementById('journeyCard');
+            
+            // Forms and elements
+            const roleOptions = document.querySelectorAll('.role-option');
+            const authTabs = document.querySelectorAll('.auth-tab');
+            const loginForm = document.getElementById('loginForm');
+            const signupForm = document.getElementById('signupForm');
+            const addProductForm = document.getElementById('addProductForm');
+            const roleIcon = document.getElementById('roleIcon');
+            const roleName = document.getElementById('roleName');
+            
+            let currentRole = '';
+            let currentUser = null;
+
+            // Role icons mapping
+            const roleIcons = {
+                farmer: '👨‍🌾',
+                distributor: '🚚',
+                retailer: '🏪',
+                consumer: '👤'
+            };
+
+            // Handle Get Started button click
+            getStartedBtn.addEventListener('click', function() {
+                landingCard.classList.remove('active');
+                landingCard.classList.add('hidden');
+                
+                setTimeout(() => {
+                    roleCard.classList.add('active');
+                }, 300);
+            });
+            
+            // Handle Back button click (from role selection to landing)
+            backBtn.addEventListener('click', function() {
+                roleCard.classList.remove('active');
+                
+                setTimeout(() => {
+                    landingCard.classList.remove('hidden');
+                    landingCard.classList.add('active');
+                }, 300);
+            });
+            
+            // Handle Back button click (from auth to role selection)
+            backToRolesBtn.addEventListener('click', function() {
+                authCard.classList.remove('active');
+                
+                setTimeout(() => {
+                    roleCard.classList.add('active');
+                }, 300);
+            });
+            
+            // Handle Logout buttons
+            [farmerLogoutBtn, retailerLogoutBtn, distributorLogoutBtn, consumerLogoutBtn].forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelector('.dashboard-card.active, .retailer-card.active, .distributor-card.active').classList.remove('active');
+                    currentUser = null;
+                    
+                    setTimeout(() => {
+                        landingCard.classList.remove('hidden');
+                        landingCard.classList.add('active');
+                    }, 300);
+                });
+            });
+            
+            // Farmer navigation
+            addProductBtn.addEventListener('click', function() {
+                farmerDashboardCard.classList.remove('active');
+                setTimeout(() => addProductCard.classList.add('active'), 300);
+            });
+            
+            viewProductsBtn.addEventListener('click', function() {
+                // In a real app, this would show product list
+                alert('Product list would be displayed here');
+            });
+            
+            backToFarmerDashboardBtn.addEventListener('click', function() {
+                addProductCard.classList.remove('active');
+                setTimeout(() => farmerDashboardCard.classList.add('active'), 300);
+            });
+            
+            // Retailer navigation
+            receiveGoodsBtn.addEventListener('click', function() {
+                retailerDashboardCard.classList.remove('active');
+                startScanner('receive-scanner');
+                setTimeout(() => receiveGoodsCard.classList.add('active'), 300);
+            });
+            
+            viewInventoryBtn.addEventListener('click', function() {
+                retailerDashboardCard.classList.remove('active');
+                loadInventory();
+                setTimeout(() => inventoryCard.classList.add('active'), 300);
+            });
+            
+            qualityCheckBtn.addEventListener('click', function() {
+                retailerDashboardCard.classList.remove('active');
+                setTimeout(() => qualityCheckCard.classList.add('active'), 300);
+            });
+            
+            backToRetailerDashboardBtn.addEventListener('click', function() {
+                receiveGoodsCard.classList.remove('active');
+                stopScanner();
+                setTimeout(() => retailerDashboardCard.classList.add('active'), 300);
+            });
+            
+            backToRetailerFromQualityBtn.addEventListener('click', function() {
+                qualityCheckCard.classList.remove('active');
+                setTimeout(() => retailerDashboardCard.classList.add('active'), 300);
+            });
+            
+            backToRetailerFromInventoryBtn.addEventListener('click', function() {
+                inventoryCard.classList.remove('active');
+                setTimeout(() => retailerDashboardCard.classList.add('active'), 300);
+            });
+            
+            // Distributor navigation
+            startRouteBtn.addEventListener('click', function() {
+                // Simulate starting a route
+                document.getElementById('routeProgress').style.width = '25%';
+                document.getElementById('currentStop').textContent = 'Green Valley Farms';
+                alert('Route started! First stop: Green Valley Farms');
+            });
+            
+            viewShipmentsBtn.addEventListener('click', function() {
+                distributorDashboardCard.classList.remove('active');
+                loadShipments();
+                setTimeout(() => shipmentCard.classList.add('active'), 300);
+            });
+            
+            scanPickupBtn.addEventListener('click', function() {
+                alert('Scanning pickup at farmer location...');
+                // In real app, this would open scanner
+            });
+            
+            backToDistributorFromShipmentsBtn.addEventListener('click', function() {
+                shipmentCard.classList.remove('active');
+                setTimeout(() => distributorDashboardCard.classList.add('active'), 300);
+            });
+            
+            // Consumer navigation
+            scanBtn.addEventListener('click', function() {
+                consumerDashboardCard.classList.remove('active');
+                startScanner('video-scanner');
+                setTimeout(() => scannerCard.classList.add('active'), 300);
+            });
+            
+            backToConsumerDashboardBtn.addEventListener('click', function() {
+                scannerCard.classList.remove('active');
+                stopScanner();
+                setTimeout(() => consumerDashboardCard.classList.add('active'), 300);
+            });
+            
+            backToConsumerDashboardFromJourneyBtn.addEventListener('click', function() {
+                journeyCard.classList.remove('active');
+                setTimeout(() => consumerDashboardCard.classList.add('active'), 300);
+            });
+            
+            // Quality rating stars
+            document.querySelectorAll('.quality-star').forEach(star => {
+                star.addEventListener('click', function() {
+                    const rating = this.getAttribute('data-rating');
+                    alert(`Quality rated: ${rating} stars`);
+                    // Reset and highlight selected stars
+                    document.querySelectorAll('.quality-star').forEach(s => {
+                        s.style.color = s.getAttribute('data-rating') <= rating ? '#ffc107' : '#ddd';
+                    });
+                });
+            });
+            
+            // Quality check actions
+            approveQualityBtn.addEventListener('click', function() {
+                alert('Product quality approved and added to inventory!');
+                qualityCheckCard.classList.remove('active');
+                setTimeout(() => retailerDashboardCard.classList.add('active'), 300);
+            });
+            
+            flagQualityBtn.addEventListener('click', function() {
+                alert('Product quality issues flagged for review!');
+            });
+            
+            // Manual entry and confirmation
+            manualEntryBtn.addEventListener('click', function() {
+                const batchNumber = prompt('Enter batch number:');
+                if (batchNumber) {
+                    alert(`Manual entry recorded for batch: ${batchNumber}`);
+                }
+            });
+            
+            confirmReceivalBtn.addEventListener('click', function() {
+                alert('Goods received confirmed! Inventory updated.');
+                receiveGoodsCard.classList.remove('active');
+                stopScanner();
+                setTimeout(() => retailerDashboardCard.classList.add('active'), 300);
+            });
+            
+            // Handle role selection
+            roleOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    currentRole = this.getAttribute('data-role');
+                    
+                    // Update auth card with selected role
+                    roleIcon.textContent = roleIcons[currentRole];
+                    roleName.textContent = currentRole.toUpperCase();
+                    
+                    // Transition to auth card
+                    roleCard.classList.remove('active');
+                    
+                    setTimeout(() => {
+                        authCard.classList.add('active');
+                    }, 300);
+                });
+            });
+            
+            // Handle auth tab switching
+            authTabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const tabName = this.getAttribute('data-tab');
+                    
+                    // Update active tab
+                    authTabs.forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Show corresponding form
+                    if (tabName === 'login') {
+                        loginForm.classList.add('active');
+                        signupForm.classList.remove('active');
+                    } else {
+                        loginForm.classList.remove('active');
+                        signupForm.classList.add('active');
+                    }
+                });
+            });
+            
+            // Handle login form submission
+            loginForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const email = document.getElementById('loginEmail').value;
+                const password = document.getElementById('loginPassword').value;
+                
+                // Find user
+                const user = Database.findUserByEmail(email);
+                
+                if (user && user.password === password) {
+                    currentUser = user;
+                    
+                    // Transition to appropriate dashboard
+                    authCard.classList.remove('active');
+                    
+                    setTimeout(() => {
+                        switch(currentRole) {
+                            case 'farmer':
+                                loadFarmerDashboard();
+                                farmerDashboardCard.classList.add('active');
+                                break;
+                            case 'retailer':
+                                loadRetailerDashboard();
+                                retailerDashboardCard.classList.add('active');
+                                break;
+                            case 'distributor':
+                                loadDistributorDashboard();
+                                distributorDashboardCard.classList.add('active');
+                                break;
+                            case 'consumer':
+                                loadConsumerDashboard();
+                                consumerDashboardCard.classList.add('active');
+                                break;
+                        }
+                    }, 300);
+                } else {
+                    alert('Invalid email or password');
+                }
+            });
+            
+            // Handle signup form submission
+            signupForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const name = document.getElementById('signupName').value;
+                const email = document.getElementById('signupEmail').value;
+                const password = document.getElementById('signupPassword').value;
+                const confirmPassword = document.getElementById('signupConfirmPassword').value;
+                
+                // Simple validation
+                if (password !== confirmPassword) {
+                    alert("Passwords don't match!");
+                    return;
+                }
+                
+                // Check if user already exists
+                if (Database.findUserByEmail(email)) {
+                    alert("User with this email already exists!");
+                    return;
+                }
+                
+                // For demo, we'll just log them in
+                currentUser = {
+                    id: Date.now().toString(),
+                    name: name,
+                    email: email,
+                    role: currentRole
+                };
+                
+                // Transition to appropriate dashboard
+                authCard.classList.remove('active');
+                
+                setTimeout(() => {
+                    switch(currentRole) {
+                        case 'farmer':
+                            loadFarmerDashboard();
+                            farmerDashboardCard.classList.add('active');
+                            break;
+                        case 'retailer':
+                            loadRetailerDashboard();
+                            retailerDashboardCard.classList.add('active');
+                            break;
+                        case 'distributor':
+                            loadDistributorDashboard();
+                            distributorDashboardCard.classList.add('active');
+                            break;
+                        case 'consumer':
+                            loadConsumerDashboard();
+                            consumerDashboardCard.classList.add('active');
+                            break;
+                    }
+                }, 300);
+            });
+            
+            // Handle add product form submission
+            addProductForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const productName = document.getElementById('productName').value;
+                const category = document.getElementById('productCategory').value;
+                const batchNumber = document.getElementById('batchNumber').value;
+                const harvestDate = document.getElementById('harvestDate').value;
+                const qualityGrade = document.getElementById('qualityGrade').value;
+                
+                // Create product
+                Database.createProduct({
+                    name: productName,
+                    category: category,
+                    batchNumber: batchNumber,
+                    harvestDate: harvestDate,
+                    qualityGrade: qualityGrade,
+                    farmerId: currentUser.id
+                });
+                
+                alert('Product added successfully!');
+                
+                // Reset form
+                addProductForm.reset();
+                
+                // Go back to farmer dashboard
+                addProductCard.classList.remove('active');
+                
+                setTimeout(() => {
+                    farmerDashboardCard.classList.add('active');
+                    loadFarmerDashboard();
+                }, 300);
+            });
+            
+            // Scanner functions
+            function startScanner(videoId) {
+                const video = document.getElementById(videoId);
+                if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+                    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
+                        .then(function(stream) {
+                            video.srcObject = stream;
+                        })
+                        .catch(function(error) {
+                            console.error('Camera error:', error);
+                        });
+                }
+            }
+            
+            function stopScanner() {
+                // In a real app, we would stop all camera streams
+                document.querySelectorAll('video').forEach(video => {
+                    if (video.srcObject) {
+                        video.srcObject.getTracks().forEach(track => track.stop());
+                        video.srcObject = null;
+                    }
+                });
+            }
+            
+            // Dashboard loading functions
+            function loadFarmerDashboard() {
+                if (!currentUser) return;
+                
+                const products = Database.getProductsByFarmer(currentUser.id);
+                document.getElementById('totalProducts').textContent = products.length;
+                document.getElementById('totalScans').textContent = '12'; // Mock data
+            }
+            
+            function loadRetailerDashboard() {
+                if (!currentUser) return;
+                
+                const inventory = Database.getInventoryByRetailer(currentUser.id);
+                const shipments = Database.getShipmentsByRetailer(currentUser.id);
+                
+                document.getElementById('retailerInventory').textContent = inventory.length;
+                document.getElementById('retailerPending').textContent = shipments.filter(s => s.status === 'in_transit').length;
+                
+                // Load recent shipments
+                const shipmentsList = document.getElementById('recentShipmentsList');
+                shipmentsList.innerHTML = '';
+                
+                shipments.slice(0, 3).forEach(shipment => {
+                    const product = Database.get('products').find(p => p.id === shipment.productId);
+                    if (product) {
+                        const shipmentElement = document.createElement('div');
+                        shipmentElement.className = 'shipment-item';
+                        shipmentElement.innerHTML = `
+                            <div class="shipment-icon">🚚</div>
+                            <div class="shipment-details">
+                                <div class="shipment-name">${product.name}</div>
+                                <div class="shipment-info">${shipment.currentLocation}</div>
+                            </div>
+                            <div class="status-badge ${shipment.status === 'in_transit' ? 'status-pending' : 'status-complete'}">
+                                ${shipment.status === 'in_transit' ? 'In Transit' : 'Delivered'}
+                            </div>
+                        `;
+                        shipmentsList.appendChild(shipmentElement);
+                    }
+                });
+                
+                // Load stock alerts
+                const alertsList = document.getElementById('stockAlertsList');
+                alertsList.innerHTML = '';
+                
+                inventory.filter(item => item.quantity <= item.lowStockAlert).forEach(item => {
+                    const alertElement = document.createElement('div');
+                    alertElement.className = 'warning-item';
+                    alertElement.textContent = `Low stock: ${item.productName} (${item.quantity} left)`;
+                    alertsList.appendChild(alertElement);
+                });
+            }
+            
+            function loadDistributorDashboard() {
+                if (!currentUser) return;
+                
+                const shipments = Database.getShipmentsByDistributor(currentUser.id);
+                
+                document.getElementById('activeShipments').textContent = shipments.filter(s => s.status === 'in_transit').length;
+                document.getElementById('completedToday').textContent = '3'; // Mock data
+                
+                // Update route progress
+                const activeShipment = shipments.find(s => s.status === 'in_transit');
+                if (activeShipment) {
+                    const completedStops = activeShipment.route.filter(stop => stop.status === 'completed').length;
+                    const totalStops = activeShipment.route.length;
+                    const progress = (completedStops / totalStops) * 100;
+                    
+                    document.getElementById('routeProgress').style.width = `${progress}%`;
+                    document.getElementById('currentStop').textContent = activeShipment.route.find(stop => stop.status === 'current').location;
+                }
+            }
+            
+            function loadConsumerDashboard() {
+                // Mock data for consumer dashboard
+                const recentScansList = document.getElementById('recentScansList');
+                recentScansList.innerHTML = `
+                    <div class="scan-item">
+                        <div class="scan-icon">🍅</div>
+                        <div class="scan-details">
+                            <div class="scan-name">Organic Tomatoes</div>
+                            <div class="scan-time">Scanned: 2h ago</div>
+                        </div>
+                    </div>
+                    <div class="scan-item">
+                        <div class="scan-icon">🥛</div>
+                        <div class="scan-details">
+                            <div class="scan-name">Fresh Milk</div>
+                            <div class="scan-time">Scanned: 1d ago</div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            function loadInventory() {
+                if (!currentUser) return;
+                
+                const inventory = Database.getInventoryByRetailer(currentUser.id);
+                const inventoryList = document.getElementById('inventoryList');
+                inventoryList.innerHTML = '';
+                
+                inventory.forEach(item => {
+                    const itemElement = document.createElement('div');
+                    itemElement.className = 'inventory-item';
+                    itemElement.innerHTML = `
+                        <div class="inventory-details">
+                            <div class="inventory-name">${item.productName}</div>
+                            <div class="inventory-info">Quantity: ${item.quantity} • Low Stock Alert: ${item.lowStockAlert}</div>
+                        </div>
+                        <div class="status-badge ${item.quantity <= item.lowStockAlert ? 'status-warning' : 'status-complete'}">
+                            ${item.quantity <= item.lowStockAlert ? 'Low Stock' : 'In Stock'}
+                        </div>
+                    `;
+                    inventoryList.appendChild(itemElement);
+                });
+            }
+            
+            function loadShipments() {
+                if (!currentUser) return;
+                
+                const shipments = Database.getShipmentsByDistributor(currentUser.id);
+                const shipmentList = document.getElementById('shipmentList');
+                shipmentList.innerHTML = '';
+                
+                shipments.forEach(shipment => {
+                    const product = Database.get('products').find(p => p.id === shipment.productId);
+                    if (product) {
+                        const shipmentElement = document.createElement('div');
+                        shipmentElement.className = 'shipment-item';
+                        shipmentElement.innerHTML = `
+                            <div class="shipment-icon">🚚</div>
+                            <div class="shipment-details">
+                                <div class="shipment-name">${product.name}</div>
+                                <div class="shipment-info">To: Local Market • Temp: ${shipment.temperature}</div>
+                            </div>
+                            <div class="status-badge ${shipment.status === 'in_transit' ? 'status-pending' : 'status-complete'}">
+                                ${shipment.status === 'in_transit' ? 'In Transit' : 'Delivered'}
+                            </div>
+                        `;
+                        shipmentList.appendChild(shipmentElement);
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>
